@@ -1,0 +1,24 @@
+body { font: 16px/1.5 Arial, sans-serif; background: #f2eaf9; color: #382d42; }
+main { max-width: 880px; margin: 32px auto; padding: 18px; }
+nav { display: flex; width: fit-content; max-width: 100%; gap: 8px; margin: 0 auto 20px; overflow-x: auto; }
+nav button { flex: none; }
+h1 { text-align: center; font-size: clamp(36px, 5vw, 48px); }
+form { max-width: 500px; margin: 0 auto; text-align: center; background: #fdfaff; border: 1px solid #c5a5d9; border-radius: 14px; padding: 20px; }
+h1, h2 { color: #513367; line-height: 1.2; }
+h2 { margin-top: 0; }
+label { display: block; margin-bottom: 10px; }
+input, select, button { font: inherit; padding: 5px 10px; border: 1px solid #ac94bd; border-radius: 10px; }
+button { background: #e6d3f3; color: #48295d; cursor: pointer; }
+button:hover { background: #dfc9ee; }
+button[aria-pressed="true"], form button { background: #71468c; color: white; }
+form button:hover { background: #5a346f; }
+:focus-visible { outline: 2px solid #71468c; outline-offset: 2px; }
+output { display: block; margin-top: 12px; color: #513367; overflow-wrap: anywhere; }
+nav .short { display: none; }
+@media (max-width: 760px) {
+  main { padding: 8px; }
+  nav { gap: 3px; }
+  nav button { font-size: 13px; padding: 7px 4px; }
+  nav .full { display: none; }
+  nav .short { display: inline; }
+}
