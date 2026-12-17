@@ -4,32 +4,47 @@ import { ref } from 'vue'
 const number = ref('')
 const answer = ref('')
 
-function findDivisors() {
-  const n = Number(number.value)
-  if (!/^\+?\d+$/.test(number.value) || n < 1) {
-    answer.value = 'Введите целое число больше нуля.'
-    return
-  }
-  if (!Number.isSafeInteger(n)) {
-    answer.value = 'Слишком большое число.'
-    return
-  }
-  const divisors = []
-  for (let i = 1; i <= Math.sqrt(n); i++) {
-    if (n % i === 0) {
-      divisors.push(i) 
-      if (i !== n / i) divisors.push(n / i)
+function showDivisors(value) {
+  const smallDivisors = []
+  const largeDivisors = []
+  const limit = Math.sqrt(value)
+
+  for (let divisor = 1; divisor <= limit; divisor++) {
+    if (value % divisor === 0) {
+      const pairedDivisor = value / divisor
+      smallDivisors.push(divisor)
+
+      if (divisor !== pairedDivisor) {
+        largeDivisors.push(pairedDivisor)
+      }
     }
   }
-  divisors.sort((a, b) => a - b)
-  answer.value = divisors.join(', ')
+
+  largeDivisors.reverse()
+  answer.value = smallDivisors.concat(largeDivisors).join(', ')
+}
+
+function findDivisors(event) {
+  const form = event.currentTarget
+  const value = Number(number.value)
+
+  if (!form.checkValidity() || value < 1) {
+    answer.value = 'Введите целое число больше нуля.'
+  } else if (!Number.isSafeInteger(value)) {
+    answer.value = 'Слишком большое число.'
+  } else {
+    showDivisors(value)
+  }
 }
 </script>
 
 <template>
-  <form @submit.prevent="findDivisors">
+  <form novalidate @submit.prevent="findDivisors">
     <h2>Делители числа</h2>
-    <label>Положительное целое число <input v-model.trim="number" inputmode="numeric"></label>
+    <label>
+      Положительное целое число
+      <input v-model.trim="number" inputmode="numeric" required pattern="\s*\+?\d+\s*">
+    </label>
     <button>Найти делители</button>
     <output>{{ answer }}</output>
   </form>

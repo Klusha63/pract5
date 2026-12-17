@@ -7,40 +7,72 @@ const to = ref('')
 const answer = ref('')
 const digits = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 
-function convert() {
+function convertNumber(input, sourceBase, targetBase) {
+  let characters = input
+  if (input.startsWith('-') || input.startsWith('+')) {
+    characters = input.slice(1)
+  }
+
+  let invalidDigit = ''
+
+  for (const char of characters) {
+    if (invalidDigit === '' && digits.indexOf(char) >= sourceBase) {
+      invalidDigit = char
+    }
+  }
+
+  if (invalidDigit) {
+    answer.value = 'Цифра ' + invalidDigit + ' недопустима в исходной системе.'
+  } else {
+    const inputBase = BigInt(sourceBase)
+    const outputBase = BigInt(targetBase)
+    let value = 0n
+
+    for (const char of characters) {
+      const digitValue = BigInt(digits.indexOf(char))
+      value = value * inputBase + digitValue
+    }
+
+    let result = ''
+    do {
+      const remainder = Number(value % outputBase)
+      result = digits[remainder] + result
+      value /= outputBase
+    } while (value > 0n)
+
+    if (input.startsWith('-') && result !== '0') {
+      result = '-' + result
+    }
+
+    answer.value = result
+  }
+}
+
+function convert(event) {
+  const form = event.currentTarget
+
   if (!from.value || !to.value) {
     answer.value = 'Выберите обе системы счисления.'
-    return
-  }
-  const input = number.value.toUpperCase()
-  if (!/^[+-]?[0-9A-Z]+$/.test(input)) {
+  } else if (!form.checkValidity()) {
     answer.value = 'Введите целое число.'
-    return
+  } else {
+    const input = number.value.toUpperCase()
+    const sourceBase = Number(from.value)
+    const targetBase = Number(to.value)
+    convertNumber(input, sourceBase, targetBase)
   }
-  let value = 0n
-  for (const char of input.replace(/^[+-]/, '')) {
-    const digit = digits.indexOf(char)
-    if (digit >= from.value) {
-      answer.value = 'Цифра ' + char + ' недопустима в исходной системе.'
-      return
-    }
-    value = value * BigInt(from.value) + BigInt(digit)
-  }
-  let result = ''
-  const base = BigInt(to.value)
-  do {
-    result = digits[Number(value % base)] + result
-    value = value / base
-  } while (value > 0n)
-  answer.value = input.startsWith('-') && result !== '0' ? '-' + result : result
 }
 </script>
 
 <template>
-  <form @submit.prevent="convert">
+  <form novalidate @submit.prevent="convert">
     <h2>Перевод между системами счисления</h2>
-    <label>Целое число <input v-model.trim="number"></label>
-    <label>Из системы
+    <label>
+      Целое число
+      <input v-model.trim="number" required pattern="\s*[+\-]?[0-9A-Za-z]+\s*">
+    </label>
+    <label>
+      Из системы
       <select v-model="from">
         <option disabled value="">Выберите основание</option>
         <option>2</option>
@@ -50,7 +82,8 @@ function convert() {
         <option>16</option>
       </select>
     </label>
-    <label>В систему
+    <label>
+      В систему
       <select v-model="to">
         <option disabled value="">Выберите основание</option>
         <option>2</option>
@@ -64,4 +97,3 @@ function convert() {
     <output>{{ answer }}</output>
   </form>
 </template>
-

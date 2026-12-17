@@ -1,26 +1,51 @@
 <script setup>
 import { ref } from 'vue'
-import { isCoefficient, solveLinear } from '../equations.js'
 
 const a = ref('')
 const b = ref('')
 const answer = ref('')
 
-function solve() {
-  if (!isCoefficient(a.value) || !isCoefficient(b.value)) {
-    answer.value = 'Введите числа в оба поля.'
-    return
+function solveLinear(a, b, answer) {
+  if (a === 0 && b === 0) {
+    answer.value = 'Подходит любое число.'
+  } else if (a === 0) {
+    answer.value = 'Решений нет.'
+  } else {
+    const x = -b / a
+
+    if (Number.isFinite(x)) {
+      answer.value = 'x = ' + x
+    } else {
+      answer.value = 'Результат слишком велик.'
+    }
   }
-  answer.value = solveLinear(Number(a.value.replace(',', '.')), Number(b.value.replace(',', '.')))
+}
+
+function solve(event) {
+  const form = event.currentTarget
+  const coefficientA = Number(a.value.replace(',', '.'))
+  const coefficientB = Number(b.value.replace(',', '.'))
+
+  if (!form.checkValidity() || !Number.isFinite(coefficientA) || !Number.isFinite(coefficientB)) {
+    answer.value = 'Введите числа в оба поля.'
+  } else {
+    solveLinear(coefficientA, coefficientB, answer)
+  }
 }
 </script>
 
 <template>
-  <form @submit.prevent="solve">
+  <form novalidate @submit.prevent="solve">
     <h2>Линейное уравнение</h2>
     <p>ax + b = 0</p>
-    <label>a <input v-model.trim="a" inputmode="decimal"></label>
-    <label>b <input v-model.trim="b" inputmode="decimal"></label>
+    <label>
+      a
+      <input v-model.trim="a" inputmode="decimal" required pattern="\s*[+\-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)\s*">
+    </label>
+    <label>
+      b
+      <input v-model.trim="b" inputmode="decimal" required pattern="\s*[+\-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)\s*">
+    </label>
     <button>Решить</button>
     <output>{{ answer }}</output>
   </form>
