@@ -77,9 +77,13 @@ function convert(event) {
         <option disabled value="">Выберите основание</option>
         <option>2</option>
         <option>3</option>
+        <option>4</option>
+        <option>5</option>
+        <option>6</option>
+        <option>7</option>
         <option>8</option>
+        <option>9</option>
         <option>10</option>
-        <option>16</option>
       </select>
     </label>
     <label>
@@ -88,9 +92,13 @@ function convert(event) {
         <option disabled value="">Выберите основание</option>
         <option>2</option>
         <option>3</option>
+        <option>4</option>
+        <option>5</option>
+        <option>6</option>
+        <option>7</option>
         <option>8</option>
+        <option>9</option>
         <option>10</option>
-        <option>16</option>
       </select>
     </label>
     <button>Перевести</button>
